@@ -1,0 +1,34 @@
+name: Deploy Gunnerus Digital Twin
+on:
+  push:
+    branches: [main]
+    paths: [Gunnerus_Pages.zip, .github/workflows/static.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Extract and verify the static distribution
+        run: |
+          unzip -q Gunnerus_Pages.zip -d _site
+          test -s _site/index.html
+          test -s _site/06_digital_twin/dashboard.html
+          test -s _site/06_digital_twin/modelica-build/weather-conditions.csv
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
